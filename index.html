@@ -584,9 +584,9 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
         <p class="lead">설문: 응답 51명 중 최근 1년 이내 전시관 관람 경험자 33명 기준입니다. 응답자는 대부분 20대 초반(20~22세 34명)이며 이용 의향은 말로 답한 의향입니다.</p>
       </div>
       <div class="grid g3">
-        <div class="card stat reveal"><b data-n="94">94<small>%</small></b><p>XR 역할 체험 전시 이용 의향 (4~5점, 33명 중 31명)</p></div>
-        <div class="card stat reveal"><b data-n="82">82<small>%</small></b><p>전시 방식에 변화가 필요하다고 응답 (4~5점, 33명 중 27명)</p></div>
-        <div class="card stat reveal"><b data-n="58">58<small>%</small></b><p>아쉬운 점으로 흥미·몰입 부족을 선택 (복수 응답, 33명 중 19명)</p></div>
+        <div class="card stat reveal"><b data-n="94">94<small>%</small></b><div class="people" data-n="31" data-of="33" role="img" aria-label="33명 중 31명"></div><p>XR 역할 체험 전시 이용 의향 (4~5점, 33명 중 31명)</p></div>
+        <div class="card stat reveal"><b data-n="82">82<small>%</small></b><div class="people" data-n="27" data-of="33" role="img" aria-label="33명 중 27명"></div><p>전시 방식에 변화가 필요하다고 응답 (4~5점, 33명 중 27명)</p></div>
+        <div class="card stat reveal"><b data-n="58">58<small>%</small></b><div class="people" data-n="19" data-of="33" role="img" aria-label="33명 중 19명"></div><p>아쉬운 점으로 흥미·몰입 부족을 선택 (복수 응답, 33명 중 19명)</p></div>
       </div>
       <div class="grid g2" style="margin-top:16px">
         <div class="card row reveal"><p>MVP 시연 전후 설문</p><span class="tag">Next</span></div>
@@ -594,6 +594,28 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
       </div>
     </div>
   </section>
+  <style>
+    .people{display:grid;grid-template-columns:repeat(11,1fr);gap:6px 4px;max-width:300px;margin:-6px 0 24px}
+    .people svg{width:100%;height:auto;display:block;color:rgba(17,19,24,.13);transition:color .35s ease;transition-delay:var(--i,0s)}
+    .people svg.f{color:var(--teal)}
+    .js .stat:not(.in) .people svg.f{color:rgba(17,19,24,.13)}
+    .people-key{display:flex;gap:16px;margin:-12px 0 22px;font-size:12px;color:var(--muted)}
+    .people-key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;background:var(--teal)}
+    .people-key span+span::before{background:rgba(17,19,24,.13)}
+  </style>
+  <script>
+  (function(){
+    var icon='<path d="M12 11.2a4.6 4.6 0 1 0 0-9.2 4.6 4.6 0 0 0 0 9.2Z"/><path d="M3 23.5c0-5.2 4-8.9 9-8.9s9 3.7 9 8.9V25H3Z"/>';
+    document.querySelectorAll('#verify .people').forEach(function(box){
+      var n=+box.dataset.n, of=+box.dataset.of, html='';
+      for(var i=0;i<of;i++){
+        html+='<svg viewBox="0 0 24 25" fill="currentColor" class="'+(i<n?'f':'')+'" style="--i:'+(i<n?(0.25+i*0.045).toFixed(2):0)+'s">'+icon+'</svg>';
+      }
+      box.innerHTML=html;
+      box.insertAdjacentHTML('afterend','<div class="people-key" aria-hidden="true"><span>'+n+'명</span><span>'+(of-n)+'명</span></div>');
+    });
+  })();
+  </script>
 
   <!-- ADOPT -->
   <section class="sec" id="adopt" style="padding-top:40px">
