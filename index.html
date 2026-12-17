@@ -237,9 +237,10 @@ tbody tr:hover td{background:rgba(17,19,24,.03)}
 .road p{color:var(--muted);font-size:16px}
 
 /* principles */
-.principles{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.principles .meta{margin-right:8px;color:var(--gold)}
-.principles span:not(.meta){border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;color:var(--ink-2)}
+.principles{margin-top:40px;display:grid;grid-template-columns:auto repeat(4,1fr);gap:10px;align-items:stretch}
+.principles .meta{margin-right:8px;color:var(--gold);align-self:center}
+.principles span:not(.meta){display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;line-height:1.45;color:var(--ink-2)}
+@media (max-width:1100px){.principles{grid-template-columns:repeat(2,1fr)}.principles .meta{grid-column:1/-1;margin:0 0 4px}}
 
 /* team */
 .team{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:56px}
@@ -596,10 +597,6 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
         <div class="card stat reveal"><b data-n="94">94<small>%</small></b><div class="people" data-n="31" data-of="33" role="img" aria-label="33명 중 31명"></div><p>XR 역할 체험 전시 이용 의향 (4~5점, 33명 중 31명)</p></div>
         <div class="card stat reveal"><b data-n="82">82<small>%</small></b><div class="people" data-n="27" data-of="33" role="img" aria-label="33명 중 27명"></div><p>전시 방식에 변화가 필요하다고 응답 (4~5점, 33명 중 27명)</p></div>
         <div class="card stat reveal"><b data-n="58">58<small>%</small></b><div class="people" data-n="19" data-of="33" role="img" aria-label="33명 중 19명"></div><p>아쉬운 점으로 흥미·몰입 부족을 선택 (복수 응답, 33명 중 19명)</p></div>
-      </div>
-      <div class="grid g2" style="margin-top:16px">
-        <div class="card row reveal"><p>MVP 시연 전후 설문</p><span class="tag">Next</span></div>
-        <div class="card row reveal"><p>기관 담당자·교수 인터뷰</p><span class="tag">Next</span></div>
       </div>
     </div>
   </section>
