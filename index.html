@@ -130,11 +130,8 @@ section.sec{padding:150px 0;scroll-margin-top:76px;position:relative}
 section.navy{color:var(--ink);
   background:radial-gradient(1100px 640px at 88% -12%,rgba(74,120,235,.38),transparent 62%),radial-gradient(900px 560px at -8% 112%,rgba(110,140,255,.20),transparent 60%),linear-gradient(165deg,#0A1633 0%,#11265A 52%,#0B1A3F 100%);
   --ink:#F5F7FC;--ink-2:#D3DCF0;--muted:#9AABD0;--line:rgba(170,195,255,.16);--line-2:rgba(190,210,255,.34);--gold:#E6C47C}
-section.navy .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
-section.navy .card::before{background:radial-gradient(500px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.1),transparent 45%)}
 section.navy tbody tr:hover td{background:rgba(255,255,255,.04)}
 section.navy::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(200,215,255,.10) 1px,transparent 1.2px);background-size:26px 26px;-webkit-mask:radial-gradient(ellipse at 70% 20%,#000 10%,transparent 70%);mask:radial-gradient(ellipse at 70% 20%,#000 10%,transparent 70%)}
-section.navy .card{border-color:rgba(170,195,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 section.navy .wrap{position:relative;z-index:1}
 .label{display:flex;align-items:center;gap:14px;margin-bottom:28px}
 .label .idx{font-family:var(--en);font-stretch:125%;font-size:11px;letter-spacing:.2em;color:var(--gold)}
@@ -148,19 +145,19 @@ h2 .soft{color:var(--muted);font-weight:500}
 .sub-head{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--ink-2);margin:72px 0 22px;font-weight:600}
 .sub-head::after{content:"";flex:1;height:1px;background:var(--line)}
 
-.grid{display:grid;gap:16px;margin-top:56px}
+.grid{display:grid;gap:36px 48px;margin-top:56px}
 .g2{grid-template-columns:repeat(2,1fr)}
 .g3{grid-template-columns:repeat(3,1fr)}
 .g4{grid-template-columns:repeat(4,1fr)}
 .grid.tight{margin-top:0}
-.card{position:relative;border:1px solid var(--line);border-radius:22px;padding:36px 34px;background:linear-gradient(180deg,rgba(17,19,24,.035),rgba(17,19,24,.01));transition:border-color .4s,transform .4s,background .4s;overflow:hidden}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(500px circle at var(--mx,50%) var(--my,0%),rgba(17,19,24,.07),transparent 45%);opacity:0;transition:opacity .4s;pointer-events:none}
-.card:hover{border-color:var(--line-2);transform:translateY(-4px)}
-.card:hover::before{opacity:1}
+.card{position:relative;border-top:1px solid var(--line-2);padding:30px 0 4px}
+.card::before{content:"";position:absolute;top:-1px;left:0;width:0;height:1px;background:var(--ink);transition:width .7s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.card:hover::before{width:100%}
 .card .no{font-family:var(--en);font-stretch:125%;font-size:12px;letter-spacing:.16em;color:var(--gold);margin-bottom:26px;display:block}
 .card h3{font-size:clamp(19px,1.7vw,23px);font-weight:600;letter-spacing:-.02em;line-height:1.45;margin-bottom:12px;color:var(--ink)}
 .card p{font-size:16px;color:var(--muted);line-height:1.85}
-.card.row{padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.card.row{padding:24px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.grid:has(> .card.row){row-gap:0;border-bottom:1px solid var(--line-2)}
 .card.row p{color:var(--ink-2);font-size:17px}
 .card.row .plus{font-family:var(--en);color:var(--muted);font-size:20px;line-height:1}
 
@@ -186,7 +183,7 @@ h2 .soft{color:var(--muted);font-weight:500}
 .step:last-child.in::before{width:100%}
 
 /* roles */
-.roles .card{min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
+.roles .card{display:flex;flex-direction:column;justify-content:space-between}
 .roles .role-en{font-family:var(--en);font-stretch:125%;font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
 .roles h3{font-size:clamp(28px,2.6vw,38px);letter-spacing:-.03em;margin:18px 0 16px}
 
@@ -324,7 +321,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   td{padding:0;border:none;width:auto!important}
   td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:15px;color:var(--muted)}
   td:last-child{font-size:18px}
-  .card{padding:28px 24px}
+  .card{padding:24px 0 4px}
   .closing{padding:130px 0 90px}
 }
 </style>
@@ -597,8 +594,8 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   <style>
     .people{margin:-4px 0 26px}
     .people .bar-track{position:relative;height:14px;border-radius:999px;background:rgba(17,19,24,.08);overflow:hidden}
-    .people .bar-fill{position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:999px;background:linear-gradient(90deg,#2B4FB0,var(--teal));transition:width 1.6s cubic-bezier(.2,.7,.2,1) .2s}
-    .js .stat:not(.in) .people .bar-fill{width:0}
+    .people .bar-fill{position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:999px;background:linear-gradient(90deg,#2B4FB0,var(--teal))}
+    .people .bar-fill::after{content:"";position:absolute;right:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fff;opacity:.9}
     .people .bar-scale{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--muted)}
     .people .bar-scale strong{color:var(--teal);font-weight:700}
   </style>
@@ -608,6 +605,18 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
       var n=+box.dataset.n, of=+box.dataset.of;
       box.innerHTML='<div class="bar-track"><div class="bar-fill" style="--w:'+(n/of*100).toFixed(1)+'%"></div></div>'+
         '<div class="bar-scale"><span><strong>'+n+'명</strong> / '+of+'명</span><span>100%</span></div>';
+      var card=box.closest('.stat'), fill=box.querySelector('.bar-fill'), cnt=box.querySelector('strong'),
+          num=card.querySelector('b'), target=+num.dataset.n, started=false;
+      if(!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches){ fill.style.width=(n/of*100).toFixed(1)+'%'; return; }
+      fill.style.width='0%'; cnt.textContent='0명';
+      // 큰 숫자가 0→목표로 올라가는 동안, 막대와 인원도 그 숫자를 그대로 따라 실시간으로 올라감
+      function follow(){
+        var v=parseInt(num.firstChild.textContent,10)||0;
+        fill.style.width=v+'%'; cnt.textContent=Math.round(of*v/100)+'명';
+        if(v<target) requestAnimationFrame(follow); else { fill.style.width=(n/of*100).toFixed(1)+'%'; cnt.textContent=n+'명'; }
+      }
+      new MutationObserver(function(){ if(!started && card.classList.contains('in')){ started=true; requestAnimationFrame(follow); } })
+        .observe(card,{attributes:true,attributeFilter:['class']});
     });
   })();
   </script>
