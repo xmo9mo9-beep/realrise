@@ -444,7 +444,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
     <div class="wrap">
       <div class="film-head reveal">시연 영상</div>
       <button type="button" class="film-frame reveal" id="filmOpen" aria-label="REAL RISE 영상 크게 보기">
-        <video src="assets/realrise-video.mp4" autoplay muted loop playsinline preload="metadata"></video>
+        <video src="assets/realrise-video-h264.mp4" autoplay muted loop playsinline preload="metadata"></video>
         <span class="film-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>클릭해서 크게 보기</span>
       </button>
       <p class="film-cap reveal">AI를 기반으로 제작한, 이해를 돕기 위한 예시 영상입니다.</p>
@@ -452,7 +452,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   </section>
   <div class="film-modal" id="filmModal" role="dialog" aria-modal="true" aria-label="REAL RISE 영상">
     <button type="button" class="film-close" id="filmClose" aria-label="닫기">×</button>
-    <video id="filmBig" src="assets/realrise-video.mp4" controls playsinline preload="none"></video>
+    <video id="filmBig" src="assets/realrise-video-h264.mp4" controls playsinline preload="none"></video>
   </div>
   <script>
   (function(){
