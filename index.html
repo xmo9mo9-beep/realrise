@@ -436,10 +436,18 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   <style>
     #film{padding-bottom:0}
     .film-frame{position:relative;display:block;width:100%;max-width:min(100%,calc((100vh - 260px) * 16 / 9));margin:0 auto;border-radius:22px;overflow:hidden;background:#000;cursor:zoom-in;padding:0;border:0}
-    .film-frame{aspect-ratio:16/9;background:#000 url("https://i.ytimg.com/vi/40h5jaeOQbs/hqdefault.jpg") center/cover no-repeat}
-    .film-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+    .film-frame{aspect-ratio:16/9;background:#000 url("https://i.ytimg.com/vi/40h5jaeOQbs/maxresdefault.jpg") center/cover no-repeat}
+    .film-frame{cursor:pointer}
+    .film-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s;filter:brightness(.82)}
+    .film-frame:hover .film-thumb{transform:scale(1.03);filter:brightness(.7)}
+    .film-play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);color:var(--teal);box-shadow:0 10px 40px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+    .film-play svg{width:34px;height:34px;margin-left:5px}
+    .film-play::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(255,255,255,.55);animation:filmPulse 2.2s ease-out infinite}
+    @keyframes filmPulse{from{transform:scale(.85);opacity:1}to{transform:scale(1.35);opacity:0}}
+    .film-frame:hover .film-play{transform:scale(1.08)}
+    @media (max-width:860px){.film-play{width:60px;height:60px;margin:-30px 0 0 -30px}.film-play svg{width:24px;height:24px}}
     .film-frame:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-    .film-big{position:relative;width:min(100%,calc((92vh) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000 url("https://i.ytimg.com/vi/40h5jaeOQbs/hqdefault.jpg") center/cover no-repeat}
+    .film-big{position:relative;width:min(100%,calc((92vh) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000 url("https://i.ytimg.com/vi/40h5jaeOQbs/maxresdefault.jpg") center/cover no-repeat}
     .film-big iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     .film-hint{position:absolute;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(10,12,16,.6);color:#fff;font-size:12px;letter-spacing:.06em;backdrop-filter:blur(6px);transition:background .3s}
     .film-frame:hover .film-hint{background:rgba(10,12,16,.85)}
@@ -457,9 +465,10 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   <section class="sec" id="film">
     <div class="wrap">
       <div class="film-head reveal">시연 영상</div>
-      <div class="film-frame reveal" id="filmOpen" role="button" tabindex="0" aria-label="시연 영상 크게 보기">
-        <iframe src="https://www.youtube-nocookie.com/embed/40h5jaeOQbs?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=40h5jaeOQbs&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="REAL RISE 시연 영상" allow="autoplay; encrypted-media; picture-in-picture" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-        <span class="film-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>클릭해서 크게 보기</span>
+      <div class="film-frame reveal" id="filmOpen" role="button" tabindex="0" aria-label="시연 영상 재생">
+        <img class="film-thumb" src="https://i.ytimg.com/vi/40h5jaeOQbs/maxresdefault.jpg" alt="" loading="lazy">
+        <span class="film-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <span class="film-hint"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>클릭해서 재생</span>
       </div>
       <p class="film-cap reveal">AI를 기반으로 제작한, 이해를 돕기 위한 예시 영상입니다.</p>
     </div>
