@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관람객에서 당사자로 · XR 체험 MVP</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --navy-950:#050B1A;
+  --navy-900:#0A1530;
+  --navy-800:#0F1F45;
+  --navy-700:#172B5C;
+  --navy-600:#22397A;
+  --line:rgba(160,185,240,.14);
+  --line-strong:rgba(160,185,240,.28);
+  --text:#E8EEFB;
+  --muted:#93A3C8;
+  --dim:#64759E;
+  --brass:#D9A441;
+  --brass-soft:rgba(217,164,65,.14);
+  --ember:#E0643A;
+  --ok:#5FC9A0;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--navy-950);color:var(--text);font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;word-break:keep-all}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+textarea,input{font-family:inherit}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:linear-gradient(180deg,rgba(5,11,26,.92),rgba(5,11,26,0));}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.brand .mark{width:28px;height:28px;border:1.5px solid var(--brass);border-radius:6px;display:grid;place-items:center;font-size:12px;color:var(--brass);font-weight:800}
+.brand small{color:var(--muted);font-weight:500;font-size:13px;margin-left:4px}
+.nav{display:flex;gap:6px}
+.nav button{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--muted);transition:.2s}
+.nav button:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.nav button.active{color:var(--navy-950);background:var(--text);font-weight:600}
+
+/* ---------- views ---------- */
+.view{display:none;min-height:100vh}
+.view.active{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden}
+.hero video,.hero .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .fallback{background:radial-gradient(ellipse at 70% 30%,#1b2f66 0%,var(--navy-900) 45%,var(--navy-950) 100%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,26,.96) 0%,rgba(10,21,48,.82) 45%,rgba(10,21,48,.35) 100%),linear-gradient(0deg,var(--navy-950) 0%,transparent 40%);}
+.hero-inner{position:relative;z-index:2;padding:0 64px 96px;max-width:860px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;color:var(--brass);font-weight:600;margin-bottom:22px}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--brass)}
+.hero h1{font-size:clamp(44px,6vw,80px);line-height:1.08;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--brass)}
+.hero p.lead{margin-top:22px;font-size:19px;color:#C3CFEA;max-width:620px}
+.hero-cta{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:10px;font-size:16px;font-weight:600;transition:.2s}
+.btn-primary{background:var(--brass);color:#1A1204}
+.btn-primary:hover{background:#E8B655;transform:translateY(-1px)}
+.btn-ghost{border:1px solid var(--line-strong);color:var(--text)}
+.btn-ghost:hover{background:rgba(255,255,255,.06)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.hero-stats{display:flex;gap:40px;margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.hero-stats div b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.hero-stats div span{font-size:13px;color:var(--muted)}
+
+/* ---------- sections on home ---------- */
+.section{padding:110px 64px;max-width:1240px;margin:0 auto}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:48px}
+.section-head h2{font-size:38px;letter-spacing:-.03em;line-height:1.2;font-weight:800}
+.section-head p{color:var(--muted);max-width:440px}
+.kicker{font-size:13px;color:var(--brass);font-weight:600;letter-spacing:.06em;margin-bottom:12px}
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pcard{padding:28px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--navy-900),var(--navy-950))}
+.pcard .num{font-size:13px;color:var(--dim);font-weight:600}
+.pcard h3{font-size:20px;margin:12px 0 8px;letter-spacing:-.02em}
+.pcard p{color:var(--muted);font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.flow div{padding:26px 22px;border-right:1px solid var(--line);background:var(--navy-900)}
+.flow div:last-child{border-right:none}
+.flow b{display:block;font-size:13px;color:var(--brass);margin-bottom:10px}
+.flow h4{font-size:17px;margin-bottom:6px}
+.flow p{font-size:14px;color:var(--muted)}
+.note{margin-top:18px;padding:16px 20px;border-left:3px solid var(--brass);background:var(--brass-soft);border-radius:0 10px 10px 0;font-size:15px;color:#EAD8B4}
+
+/* ---------- experience shell ---------- */
+.exp{padding:96px 32px 60px;max-width:1100px;margin:0 auto}
+.stepper{display:flex;gap:6px;margin-bottom:40px}
+.stepper div{flex:1;height:4px;border-radius:4px;background:var(--navy-700);position:relative;overflow:hidden}
+.stepper div.done::after,.stepper div.now::after{content:"";position:absolute;inset:0;background:var(--brass)}
+.stepper div.now::after{opacity:.55}
+.step-labels{display:flex;gap:6px;margin:-30px 0 40px}
+.step-labels span{flex:1;font-size:12px;color:var(--dim)}
+.step-labels span.on{color:var(--text)}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--navy-900),rgba(10,21,48,.6));padding:44px}
+.panel h2{font-size:32px;letter-spacing:-.03em;line-height:1.25;margin-bottom:10px}
+.panel .sub{color:var(--muted);margin-bottom:32px}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:36px;gap:12px}
+
+/* likert */
+.q{padding:22px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q label.t{display:block;font-weight:600;margin-bottom:14px;font-size:17px}
+.likert{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.likert button{padding:14px 6px;border:1px solid var(--line-strong);border-radius:10px;font-size:14px;color:var(--muted);transition:.15s}
+.likert button b{display:block;font-size:20px;color:var(--text);margin-bottom:2px}
+.likert button:hover{border-color:var(--brass)}
+.likert button.sel{background:var(--brass);border-color:var(--brass);color:#1A1204}
+.likert button.sel b{color:#1A1204}
+
+/* safety */
+.safety{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.safety div{padding:22px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.safety h4{font-size:16px;margin-bottom:6px}
+.safety p{font-size:14px;color:var(--muted)}
+.check{display:flex;align-items:center;gap:12px;margin-top:26px;font-size:15px;cursor:pointer;user-select:none}
+.check input{width:20px;height:20px;accent-color:var(--brass)}
+
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.role{text-align:left;padding:28px;border:1px solid var(--line-strong);border-radius:16px;background:var(--navy-800);transition:.2s;position:relative;overflow:hidden}
+.role:hover{border-color:var(--brass);transform:translateY(-2px)}
+.role.sel{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset;background:linear-gradient(180deg,#1a2b5a,var(--navy-800))}
+.role .ico{width:52px;height:52px;border-radius:12px;background:var(--navy-950);display:grid;place-items:center;margin-bottom:20px;border:1px solid var(--line)}
+.role .ico svg{width:26px;height:26px;stroke:var(--brass);fill:none;stroke-width:1.6}
+.role h3{font-size:22px;letter-spacing:-.02em}
+.role .tag{font-size:13px;color:var(--brass);margin:4px 0 12px}
+.role p{font-size:14px;color:var(--muted)}
+
+/* HMD scene */
+.hmd{position:relative;border-radius:22px;overflow:hidden;background:#04070f;border:1px solid var(--line-strong);aspect-ratio:16/8.2}
+.scene-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#3a2414 0%,#1a1410 30%,#0b0f1c 60%,#050913 100%);transition:background 1.2s}
+.scene-bg.cold{background:radial-gradient(ellipse at 50% 120%,#1e2c4a 0%,#121b33 35%,#080d1c 70%,#03060e 100%)}
+.scene-bg.dawn{background:radial-gradient(ellipse at 50% 110%,#5a3a22 0%,#2a2230 40%,#0d1428 75%,#04070f 100%)}
+.smoke{position:absolute;border-radius:50%;filter:blur(40px);opacity:.35;background:#4a4f5e;animation:drift 18s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,-30px) scale(1.2)}}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at var(--fx,60%) var(--fy,55%),rgba(255,170,90,.55),transparent 40%);opacity:0;pointer-events:none}
+.flash.go{animation:flash 1.4s ease-out}
+@keyframes flash{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+.ember{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffb070;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}10%{opacity:.9}100%{opacity:0;transform:translateY(-320px) translateX(40px)}}
+.ground{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));}
+.ridge{position:absolute;left:-5%;right:-5%;bottom:22%;height:22%;background:#05080f;clip-path:polygon(0 70%,8% 50%,18% 62%,30% 35%,42% 55%,55% 30%,66% 50%,78% 38%,90% 58%,100% 45%,100% 100%,0 100%);opacity:.9}
+.vignette{position:absolute;inset:0;box-shadow:inset 0 0 160px 60px rgba(0,0,0,.85);border-radius:22px;pointer-events:none}
+.hud-top{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;font-size:12px;color:rgba(232,238,251,.7);letter-spacing:.06em;z-index:3}
+.hud-top .rec{display:flex;align-items:center;gap:8px}
+.hud-top .rec i{width:8px;height:8px;border-radius:50%;background:var(--ember);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hud-time{font-variant-numeric:tabular-nums}
+.narr{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(760px,90%);z-index:3;background:rgba(5,11,26,.78);backdrop-filter:blur(8px);border:1px solid var(--line-strong);border-radius:16px;padding:22px 26px}
+.narr .who{font-size:12px;color:var(--brass);letter-spacing:.08em;font-weight:600;margin-bottom:6px}
+.narr .txt{font-size:17px;line-height:1.7;min-height:58px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.choices button{text-align:left;padding:13px 16px;border:1px solid var(--line-strong);border-radius:10px;font-size:15px;background:rgba(255,255,255,.03);transition:.15s}
+.choices button:hover{border-color:var(--brass);background:var(--brass-soft)}
+.choices button small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.result{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);font-size:14px;color:#CBD6EF;display:none}
+.result.show{display:block;animation:fade .4s}
+.exp-meta{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:14px}
+.beats{display:flex;gap:6px}
+.beats i{width:28px;height:4px;border-radius:2px;background:var(--navy-700)}
+.beats i.on{background:var(--brass)}
+.stop{color:var(--muted);font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.stop:hover{color:var(--text);border-color:var(--line-strong)}
+.fiction{font-size:12px;color:var(--dim);margin-top:10px}
+
+/* archive */
+.archive{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.doc{padding:28px;border:1px solid var(--line);border-radius:14px;background:#0c1838;position:relative}
+.doc .stamp{position:absolute;top:22px;right:22px;font-size:11px;border:1px solid var(--brass);color:var(--brass);padding:3px 8px;border-radius:4px;letter-spacing:.06em}
+.doc .date{font-size:13px;color:var(--brass);font-weight:600}
+.doc h3{font-size:22px;margin:6px 0 12px;letter-spacing:-.02em}
+.doc p{color:#C3CFEA;font-size:15px}
+.doc ul{margin-top:14px;padding-left:18px;color:var(--muted);font-size:14px}
+.testimony{padding:28px;border:1px dashed var(--line-strong);border-radius:14px}
+.testimony .q-mark{font-size:44px;line-height:1;color:var(--brass);font-weight:800}
+.testimony p{font-size:16px;color:#C3CFEA;margin:6px 0 14px}
+.testimony small{color:var(--dim);font-size:13px}
+.your-path{margin-top:18px;padding:22px 24px;border-radius:14px;background:var(--navy-800);border:1px solid var(--line)}
+.your-path h4{font-size:15px;margin-bottom:10px;color:var(--muted);font-weight:600}
+.your-path ol{padding-left:20px;font-size:15px}
+.your-path li{margin:4px 0}
+
+/* message */
+textarea.msg{width:100%;min-height:130px;padding:18px;border-radius:12px;border:1px solid var(--line-strong);background:var(--navy-950);color:var(--text);font-size:16px;resize:vertical;line-height:1.6}
+textarea.msg:focus{outline:none;border-color:var(--brass)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.chips button{padding:7px 13px;border-radius:999px;border:1px solid var(--line-strong);font-size:13px;color:var(--muted)}
+.chips button:hover{color:var(--text);border-color:var(--brass)}
+
+/* done */
+.compare{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:8px 0 26px}
+.cmp{padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--navy-800)}
+.cmp h4{font-size:15px;color:var(--muted);font-weight:500;margin-bottom:14px}
+.bar-row{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:14px}
+.bar-row span{width:40px;color:var(--muted)}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--navy-950);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--dim);transition:width 1s ease}
+.bar i.post{background:var(--brass)}
+.bar-row b{width:28px;text-align:right}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wall div{padding:18px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:14px;color:#C3CFEA}
+.wall div small{display:block;color:var(--dim);margin-top:8px;font-size:12px}
+
+/* dashboard */
+.dash{padding:100px 40px 80px;max-width:1240px;margin:0 auto}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px}
+.dash-head h2{font-size:34px;letter-spacing:-.03em}
+.dash-head p{color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{padding:24px;border-radius:14px;background:var(--navy-900);border:1px solid var(--line)}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi b{display:block;font-size:34px;letter-spacing:-.03em;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:13px;color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.card{padding:26px;border-radius:14px;background:var(--navy-900);border:1px solid var(--line)}
+.card h3{font-size:17px;margin-bottom:4px}
+.card .cap{font-size:13px;color:var(--dim);margin-bottom:20px}
+.hbar{display:grid;grid-template-columns:170px 1fr 48px;align-items:center;gap:12px;margin:12px 0;font-size:14px}
+.hbar .track{height:22px;background:var(--navy-950);border-radius:6px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--navy-600);border-radius:6px}
+.hbar .fill.hi{background:var(--brass)}
+.hbar b{text-align:right;font-variant-numeric:tabular-nums}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--dim);font-weight:500;padding:10px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 8px;border-bottom:1px solid var(--line);color:#C3CFEA}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--brass-soft);color:var(--brass)}
+.empty{color:var(--dim);font-size:14px;padding:16px 0}
+.src{font-size:12px;color:var(--dim);margin-top:16px}
+
+footer{padding:40px 64px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:900px){
+  .topbar{padding:14px 18px}.brand small{display:none}
+  .hero-inner{padding:0 24px 64px}.section{padding:72px 24px}
+  .problem-grid,.roles,.archive,.compare,.wall,.kpis,.grid2,.safety{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}.flow div{border-right:none;border-bottom:1px solid var(--line)}
+  .section-head{flex-direction:column;align-items:flex-start}
+  .panel{padding:26px}.hmd{aspect-ratio:auto;min-height:560px}.choices{grid-template-columns:1fr}
+  .hero-stats{gap:22px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><div class="mark">XR</div>관람객에서 당사자로<small>· 국방 XR 솔루션 MVP</small></div>
+  <nav class="nav">
+    <button data-go="home" class="active">소개</button>
+    <button data-go="exp">체험하기</button>
+    <button data-go="dash">기관 대시보드</button>
+  </nav>
+</header>
+
+<!-- =========================== HOME =========================== -->
+<main id="home" class="view active">
+  <section class="hero">
+    <div class="fallback"></div>
+    <video autoplay muted loop playsinline src="input/KakaoTalk_20261217_102650226.mp4" onerror="this.remove()"></video>
+    <div class="hero-inner">
+      <div class="eyebrow">2026 동계 K-국방 보건의료 리더스캠프 · 4팀</div>
+      <h1>보고 지나가는 전시에서<br><em>겪어보는</em> 역사로.</h1>
+      <p class="lead">6·25 전쟁의 실제 기록과 증언을 바탕으로, 관람객이 의무병·부상병·피난민 중 한 사람이 되어 10분간 그날을 겪습니다. 체험이 끝나면 실제 사료로 이어집니다.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" data-go="exp">체험 시작하기 →</button>
+        <button class="btn btn-ghost" data-go="dash">전시 기획자용 화면 보기</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>95%</b><span>XR 역할 체험 이용 의향</span></div>
+        <div><b>85%</b><span>"전시 방식에 변화 필요"</span></div>
+        <div><b>10분</b><span>멀미를 줄인 짧은 체험</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div><div class="kicker">PROBLEM</div><h2>전쟁의 무게가<br>전시실에서 전해지지 않습니다</h2></div>
+      <p>기획팀장은 의도를 담아 전시를 만들지만, 관람객은 사진 패널을 훑고 지나갑니다. 전하려던 메시지는 출구에서 사라집니다.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="pcard"><div class="num">01</div><h3>사진과 글 위주의 자료</h3><p>전시 대부분이 사진, 설명문, 유물 진열로 구성되어 일방적으로 정보를 전달합니다.</p></div>
+      <div class="pcard"><div class="num">02</div><h3>체험형 전시의 부재</h3><p>관람객이 직접 참여하고 겪어 볼 수 있는 콘텐츠가 거의 없어 '바깥에서 보는 사람'에 머뭅니다.</p></div>
+      <div class="pcard"><div class="num">03</div><h3>전달되지 않는 의미</h3><p>2024년 보훈부 조사에서 6·25를 '잘 안다'고 답한 20대 이하는 22.7%에 그쳤습니다.</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="section-head">
+      <div><div class="kicker">SOLUTION · MVP</div><h2>체험 부스 하나, 장면 하나,<br>다섯 단계</h2></div>
+      <p>첫 제품은 6·25 대표 장면 1개(낙동강 전선)와 역할 3종으로 시작합니다. 이 페이지는 그 흐름을 웹으로 미리 걸어보는 시안입니다.</p>
+    </div>
+    <div class="flow">
+      <div><b>STEP 1</b><h4>체험 부스 입장</h4><p>안전 안내와 사전 질문</p></div>
+      <div><b>STEP 2</b><h4>인물 선택</h4><p>의무병 · 부상병 · 피난민</p></div>
+      <div><b>STEP 3</b><h4>XR 체험</h4><p>5~10분, 당사자 시점</p></div>
+      <div><b>STEP 4</b><h4>실제 기록 확인</h4><p>참전용사 증언 · 사료 열람</p></div>
+      <div><b>STEP 5</b><h4>소감 남기기</h4><p>참전용사께 감사 메시지</p></div>
+    </div>
+    <div class="note">핵심 — 체험 뒤 실제 사료를 연결해, 감정 이입이 역사적 사실로 이어지게 합니다. 잔혹한 장면이 아니라 상황 속의 <b>선택</b>에 집중합니다.</div>
+  </section>
+
+  <footer>
+    <span>관람객에서 당사자로 · 전쟁기념관 관람객의 전시 몰입도 향상을 위한 국방 XR 솔루션</span>
+    <span>4팀 · 최예린 · 전영채 · 박인서 · 이현진 · 박민혁 · 김호현</span>
+  </footer>
+</main>
+
+<!-- =========================== EXPERIENCE =========================== -->
+<main id="exp" class="view">
+  <div class="exp">
+    <div class="stepper" id="stepper"></div>
+    <div class="step-labels" id="stepLabels"></div>
+    <div id="stage"></div>
+  </div>
+</main>
+
+<!-- =========================== DASHBOARD =========================== -->
+<main id="dash" class="view">
+  <div class="dash">
+    <div class="dash-head">
+      <div><div class="kicker">기관용 · 전시 기획팀장 화면</div><h2>XR 체험존 운영 현황</h2></div>
+      <p id="dashDate"></p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>체험 완료</span><b id="kDone">0</b><small id="kDoneSub">이 기기에서 기록된 세션</small></div>
+      <div class="kpi"><span>평균 체감도 변화</span><b id="kDelta">–</b><small>사전 → 사후 (5점 척도)</small></div>
+      <div class="kpi"><span>감사 메시지</span><b id="kMsg">0</b><small>참전용사께 남긴 소감</small></div>
+      <div class="kpi"><span>재방문 의향</span><b id="kRe">–</b><small>"다시 체험하고 싶다" 4점 이상</small></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>사전 설문 결과 · 기존 전시와 XR 수요</h3>
+        <div class="cap">응답 34명 중 전시 관람 경험자 20명 기준 · 팀 자체 설문</div>
+        <div class="hbar"><span>XR 역할 체험 이용 의향</span><div class="track"><div class="fill hi" style="width:95%"></div></div><b>95%</b></div>
+        <div class="hbar"><span>전시 방식 변화 필요</span><div class="track"><div class="fill hi" style="width:85%"></div></div><b>85%</b></div>
+        <div class="hbar"><span>사진·설명문으로 이해는 됨</span><div class="track"><div class="fill" style="width:50%"></div></div><b>50%</b></div>
+        <div class="hbar"><span>인물에 공감 어려움</span><div class="track"><div class="fill" style="width:30%"></div></div><b>30%</b></div>
+        <p class="src">시사점 — 해결할 문제는 '이해'보다 '공감과 몰입'. 응답자 대부분이 20대 초반이라 기관 담당자·군 관계자 추가 조사 예정.</p>
+      </div>
+      <div class="card">
+        <h3>역할별 선택</h3>
+        <div class="cap">이 기기에서 완료된 체험 기준</div>
+        <div id="roleBars"></div>
+        <h3 style="margin-top:26px">MVP로 검증할 것</h3>
+        <table class="tbl" style="margin-top:8px">
+          <tr><td>사진·글 전시보다 몰입도가 높은가</td><td><span class="pill">사전·사후 문항</span></td></tr>
+          <tr><td>안보·참전용사 인식이 달라지는가</td><td><span class="pill">체감도 변화</span></td></tr>
+          <tr><td>기관이 도입할 의향이 있는가</td><td><span class="pill">시연 후 인터뷰</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>최근 감사 메시지</h3>
+      <div class="cap">체험 후 관람객이 남긴 글 · 전시실 출구 스크린에 노출 예정</div>
+      <div class="wall" id="dashWall"></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px">
+      <button class="btn btn-ghost" id="resetData" style="padding:10px 16px;font-size:14px">시연 데이터 초기화</button>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ---------------- storage (안전하게) ---------------- */
+const KEY='xr-mvp-sessions';
+let memStore=[];
+function load(){try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):memStore}catch(e){return memStore}}
+function save(arr){memStore=arr;try{localStorage.setItem(KEY,JSON.stringify(arr))}catch(e){}}
+
+/* ---------------- nav ---------------- */
+function go(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+  window.scrollTo(0,0);
+  if(id==='exp' && state.step===-1){state.step=0;render()}
+  if(id==='dash') renderDash();
+  stopTimer();
+  if(id==='exp' && state.step===3) startTimer();
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+
+/* ---------------- content ---------------- */
+const STEPS=['입장 · 안전 안내','사전 질문','인물 선택','XR 체험','실제 기록','소감 남기기'];
+const ICONS={
+  medic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 10v7M8.5 13.5h7"/></svg>',
+  wounded:'<svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3M9 14l6 4"/></svg>',
+  refugee:'<svg viewBox="0 0 24 24"><path d="M4 20l4-8 4 3 3-6 5 11"/><circle cx="15" cy="5" r="2"/><path d="M2 20h20"/></svg>'
+};
+const ROLES={
+  medic:{name:'의무병',tag:'국군 위생병 · 22세',desc:'포격이 이어지는 전선에서 부족한 물자로 부상자를 살려야 합니다. 누구를 먼저 돌볼지 결정해야 합니다.',bg:'',
+    beats:[
+      {who:'1950년 8월 · 낙동강 방어선',t:'포격이 잦아든 참호. 두 명이 동시에 당신을 부릅니다. 다리에서 피가 크게 흐르는 일병, 그리고 얼굴이 하얗게 질린 채 숨을 몰아쉬는 이등병.',fx:true,
+       c:[{l:'출혈이 심한 일병부터',s:'눈에 보이는 대량 출혈',r:'전술응급처치에서는 대량 출혈을 가장 먼저 막습니다. 당신이 지혈하는 동안 이등병은 동료가 곁을 지킵니다.'},
+          {l:'호흡이 가쁜 이등병부터',s:'의식과 호흡 확인',r:'이등병은 공포로 과호흡 중이었습니다. 그 사이 일병의 출혈이 이어져, 다음 처치가 더 급해졌습니다.'}]},
+      {who:'참호 안 · 몇 분 뒤',t:'붕대는 두 개, 지혈대는 하나 남았습니다. 저 너머에서 또 "위생병!"을 부르는 소리가 들립니다.',
+       c:[{l:'지혈대를 지금 쓴다',s:'눈앞의 환자에게 확실하게',r:'출혈이 멈췄습니다. 하지만 다음 부상자에게 쓸 지혈대는 이제 없습니다.'},
+          {l:'붕대로 압박하고 지혈대는 아낀다',s:'다음 부상자를 위해',r:'출혈은 줄었지만 완전히 멈추지 않았습니다. 손을 뗄 수 없어 다음 부르는 소리에 바로 가지 못합니다.'}]},
+      {who:'해 질 무렵 · 후송 지점',t:'들것은 하나. 후송 트럭은 한 번만 더 옵니다. 당신이 돌본 두 사람 중 한 명만 먼저 태울 수 있습니다.',bg:'dawn',
+       c:[{l:'더 위중한 쪽을 먼저',s:'원칙에 따른 결정',r:'원칙대로 결정했지만, 남은 사람의 눈을 오래 기억하게 됩니다.'},
+          {l:'남아서 둘 다 지킨다',s:'다음 차를 기다린다',r:'밤새 곁을 지켰습니다. 의무병들은 이런 선택을 매일 밤 반복했습니다.'}]}
+    ]},
+  wounded:{name:'부상병',tag:'국군 보병 · 19세',desc:'다리에 부상을 입고 참호에 남겨졌습니다. 도움이 올 때까지 스스로를 지키며 버텨야 합니다.',bg:'',
+    beats:[
+      {who:'1950년 8월 · 낙동강 방어선',t:'굉음과 함께 다리에 뜨거운 충격이 옵니다. 일어서려 하지만 몸이 말을 듣지 않습니다. 동료들은 앞으로 나아가고 있습니다.',fx:true,
+       c:[{l:'"위생병!"을 외친다',s:'도움을 요청한다',r:'목소리가 포성에 묻힙니다. 그래도 누군가 들었기를 바랍니다.'},
+          {l:'허리띠로 직접 다리를 묶는다',s:'배운 대로 스스로 처치',r:'손이 떨려 잘 묶이지 않지만, 출혈이 조금 줄어듭니다.'}]},
+      {who:'참호 바닥 · 시간 감각이 흐려진다',t:'추위가 몰려옵니다. 주머니 속 어머니의 편지가 손에 잡힙니다. 옆에는 같은 고향 출신 전우가 쓰러져 있습니다.',bg:'cold',
+       c:[{l:'전우에게 말을 건다',s:'서로 의식을 붙잡는다',r:'"버텨, 곧 온다." 대답이 돌아옵니다. 둘 다 아직 깨어 있습니다.'},
+          {l:'편지를 다시 읽는다',s:'정신을 붙잡는다',r:'읽어 내려가던 글씨가 흐려지지만, 끝까지 읽습니다.'}]},
+      {who:'후송 지점',t:'의무병이 당신을 찾아냈습니다. 그런데 들것이 하나뿐이라, 옆의 전우와 당신 중 한 명이 먼저 갑니다.',bg:'dawn',
+       c:[{l:'전우를 먼저 보내 달라고 한다',s:'',r:'당신은 다음 차를 기다립니다. 그날 밤은 유난히 길었습니다.'},
+          {l:'의무병의 판단에 맡긴다',s:'',r:'의무병이 잠시 고민한 뒤 결정합니다. 그 얼굴에도 지친 기색이 가득합니다.'}]}
+    ]},
+  refugee:{name:'피난민',tag:'민간인 · 16세 · 동생과 함께',desc:'전선이 다가오는 마을을 떠나야 합니다. 어린 동생의 손을 잡고 남쪽으로 향합니다.',bg:'cold',
+    beats:[
+      {who:'1950년 8월 · 낙동강 인근 마을',t:'"오늘 밤 안에 강을 건너야 한다." 어른들이 서두릅니다. 짐은 한 보따리만 들 수 있습니다.',
+       c:[{l:'쌀과 담요를 챙긴다',s:'살아남기 위한 것',r:'무거운 보따리가 어깨를 누릅니다. 며칠은 버틸 수 있을 것입니다.'},
+          {l:'가족사진과 족보를 챙긴다',s:'잃고 싶지 않은 것',r:'가볍지만, 밤이 되자 추위와 배고픔이 찾아옵니다.'}]},
+      {who:'강가 · 피난 행렬',t:'수많은 사람이 한꺼번에 몰려듭니다. 동생이 신발 한 짝을 잃어버렸다며 멈춰 섭니다.',fx:true,
+       c:[{l:'동생을 업고 계속 걷는다',s:'',r:'행렬을 놓치지 않았습니다. 등 뒤에서 동생이 조용히 웁니다.'},
+          {l:'잠시 멈춰 신발을 찾는다',s:'',r:'신발은 찾았지만 어른들과 거리가 벌어졌습니다. 이름을 부르며 서둘러 뒤따릅니다.'}]},
+      {who:'다음 날 새벽 · 임시 피난처',t:'강을 건넜습니다. 하지만 함께 떠난 이웃 몇 사람이 보이지 않습니다. 누군가 벽에 이름을 적고 있습니다.',bg:'dawn',
+       c:[{l:'벽에 우리 가족의 이름을 남긴다',s:'"여기 무사히 왔습니다"',r:'수많은 이름 사이에 당신의 글씨가 더해집니다. 언젠가 누군가 읽기를 바랍니다.'},
+          {l:'벽의 이름들을 하나씩 읽는다',s:'아는 이름을 찾는다',r:'아는 이름 하나를 찾았습니다. 그 사람도 살아서 여기를 지나갔습니다.'}]}
+    ]}
+};
+const PRE_Q=[
+  {id:'know',t:'6·25 전쟁에 대해 얼마나 잘 안다고 느끼나요?'},
+  {id:'feel',t:'전쟁 당시 사람들이 겪은 상황이 얼마나 실감 나게 느껴지나요?'}
+];
+const POST_Q=[
+  {id:'feel',t:'체험 후, 전쟁 당시 사람들이 겪은 상황이 얼마나 실감 나게 느껴지나요?'},
+  {id:'respect',t:'참전용사와 군인의 희생이 이전보다 더 와닿았나요?'},
+  {id:'again',t:'다른 역할로 다시 체험해 보고 싶나요?'}
+];
+const LIKERT=['전혀','조금','보통','꽤','매우'];
+
+/* ---------------- state ---------------- */
+let state={step:-1,agree:false,pre:{},post:{},role:null,beat:0,picks:[],answered:false,msg:''};
+let timer=null,elapsed=0;
+function startTimer(){stopTimer();timer=setInterval(()=>{elapsed++;const el=document.getElementById('hudTime');if(el)el.textContent=fmt(elapsed)},1000)}
+function stopTimer(){if(timer)clearInterval(timer);timer=null}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+function stepper(){
+  document.getElementById('stepper').innerHTML=STEPS.map((_,i)=>`<div class="${i<state.step?'done':i===state.step?'now':''}"></div>`).join('');
+  document.getElementById('stepLabels').innerHTML=STEPS.map((s,i)=>`<span class="${i<=state.step?'on':''}">${s}</span>`).join('');
+}
+function likertHTML(qs,store){
+  return qs.map(q=>`<div class="q"><label class="t">${q.t}</label><div class="likert">${
+    LIKERT.map((l,i)=>`<button data-q="${q.id}" data-v="${i+1}" class="${store[q.id]===i+1?'sel':''}"><b>${i+1}</b>${l}</button>`).join('')
+  }</div></div>`).join('');
+}
+function bindLikert(store,qs,btnId){
+  document.querySelectorAll('.likert button').forEach(b=>b.addEventListener('click',()=>{
+    store[b.dataset.q]=+b.dataset.v;
+    b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
+    document.getElementById(btnId).disabled=!qs.every(q=>store[q.id]);
+  }));
+}
+
+function render(){
+  stepper();
+  const S=document.getElementById('stage');
+  stopTimer();
+  const s=state.step;
+
+  if(s===0){
+    S.innerHTML=`<div class="panel">
+      <div class="kicker">STEP 1 · 체험 부스 입장</div>
+      <h2>체험 전에 꼭 확인해 주세요</h2>
+      <p class="sub">이 체험은 실제 기록에 근거한 역사 체험입니다. 재미를 위한 게임이 아닙니다.</p>
+      <div class="safety">
+        <div><h4>⏱ 10분 이내</h4><p>어지러움을 줄이기 위해 체험 시간을 짧게 제한했습니다.</p></div>
+        <div><h4>🛡 고등학생 이상</h4><p>직접적인 잔혹 묘사는 배제하고, 상황 속 선택에 집중합니다.</p></div>
+        <div><h4>✋ 언제든 중단 가능</h4><p>불편하면 손을 들거나 '체험 중단'을 누르세요. 안전 요원이 바로 돕습니다.</p></div>
+        <div><h4>🧼 위생 관리</h4><p>기기마다 일회용 안면 커버를 사용하고 체험 후 소독합니다.</p></div>
+      </div>
+      <label class="check"><input type="checkbox" id="agree" ${state.agree?'checked':''}> 안내를 확인했고, 체험에 참여하겠습니다.</label>
+      <div class="actions"><button class="btn btn-ghost" data-go-home>← 소개로</button><button class="btn btn-primary" id="next" ${state.agree?'':'disabled'}>다음</button></div>
+    </div>`;
+    document.getElementById('agree').onchange=e=>{state.agree=e.target.checked;document.getElementById('next').disabled=!state.agree};
+    document.getElementById('next').onclick=()=>{state.step=1;render()};
+  }
+
+  else if(s===1){
+    S.innerHTML=`<div class="panel">
+      <div class="kicker">STEP 1 · 사전 질문</div>
+      <h2>지금의 생각을 먼저 기록합니다</h2>
+      <p class="sub">체험 뒤 같은 질문을 다시 드립니다. 변화가 이 체험의 효과를 보여주는 데이터가 됩니다.</p>
+      ${likertHTML(PRE_Q,state.pre)}
+      <div class="actions"><button class="btn btn-ghost" id="back">← 이전</button><button class="btn btn-primary" id="next" ${PRE_Q.every(q=>state.pre[q.id])?'':'disabled'}>인물 선택으로</button></div>
+    </div>`;
+    bindLikert(state.pre,PRE_Q,'next');
+    document.getElementById('back').onclick=()=>{state.step=0;render()};
+    document.getElementById('next').onclick=()=>{state.step=2;render()};
+  }
+
+  else if(s===2){
+    S.innerHTML=`<div class="panel">
+      <div class="kicker">STEP 2 · 인물 선택</div>
+      <h2>누구의 시점으로 그날을 겪으시겠어요?</h2>
+      <p class="sub">세 인물 모두 6·25 전쟁 낙동강 전선(1950년 8월)을 배경으로 합니다.</p>
+      <div class="roles">${Object.entries(ROLES).map(([k,r])=>`
+        <button class="role ${state.role===k?'sel':''}" data-role="${k}">
+          <div class="ico">${ICONS[k]}</div><h3>${r.name}</h3><div class="tag">${r.tag}</div><p>${r.desc}</p>
+        </button>`).join('')}</div>
+      <div class="actions"><button class="btn btn-ghost" id="back">← 이전</button><button class="btn btn-primary" id="next" ${state.role?'':'disabled'}>헤드셋 착용 · 체험 시작</button></div>
+    </div>`;
+    document.querySelectorAll('.role').forEach(b=>b.onclick=()=>{state.role=b.dataset.role;document.querySelectorAll('.role').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('next').disabled=false});
+    document.getElementById('back').onclick=()=>{state.step=1;render()};
+    document.getElementById('next').onclick=()=>{state.step=3;state.beat=0;state.picks=[];state.answered=false;elapsed=0;render()};
+  }
+
+  else if(s===3){
+    const R=ROLES[state.role],B=R.beats[state.beat];
+    const embers=Array.from({length:18},()=>`<i class="ember" style="left:${Math.random()*100}%;bottom:${10+Math.random()*25}%;animation-duration:${4+Math.random()*5}s;animation-delay:${Math.random()*5}s"></i>`).join('');
+    S.innerHTML=`
+      <div class="hmd">
+        <div class="scene-bg ${B.bg||R.bg||''}"></div>
+        <div class="smoke" style="width:420px;height:220px;left:8%;top:12%"></div>
+        <div class="smoke" style="width:520px;height:260px;right:2%;top:4%;animation-delay:-6s;background:#3a3e4b"></div>
+        <div class="smoke" style="width:300px;height:180px;left:40%;top:28%;animation-delay:-11s"></div>
+        <div class="ridge"></div>${embers}<div class="ground"></div>
+        <div class="flash" id="flash"></div><div class="vignette"></div>
+        <div class="hud-top"><span class="rec"><i></i>XR · ${R.name} 시점</span><span>장면 ${state.beat+1} / ${R.beats.length}</span><span class="hud-time" id="hudTime">${fmt(elapsed)}</span></div>
+        <div class="narr">
+          <div class="who">${B.who}</div>
+          <div class="txt" id="txt"></div>
+          <div class="choices" id="choices" style="visibility:hidden">${B.c.map((c,i)=>`<button data-i="${i}">${c.l}${c.s?`<small>${c.s}</small>`:''}</button>`).join('')}</div>
+          <div class="result" id="result"></div>
+        </div>
+      </div>
+      <div class="exp-meta">
+        <div class="beats">${R.beats.map((_,i)=>`<i class="${i<=state.beat?'on':''}"></i>`).join('')}</div>
+        <div style="display:flex;gap:10px;align-items:center"><button class="stop" id="stop">체험 중단</button><button class="btn btn-primary" id="next" style="display:none;padding:10px 18px;font-size:14px"></button></div>
+      </div>
+      <p class="fiction">※ MVP 시안의 예시 시나리오입니다. 실제 콘텐츠는 전쟁기념관 사료·참전용사 증언과 군 의료 자문단 검토를 거쳐 제작합니다.</p>`;
+    startTimer();
+    if(B.fx) setTimeout(()=>{const f=document.getElementById('flash');if(f){f.style.setProperty('--fx',(30+Math.random()*50)+'%');f.classList.add('go')}},500);
+    typeText(document.getElementById('txt'),B.t,()=>{const c=document.getElementById('choices');if(c)c.style.visibility='visible'});
+    document.querySelectorAll('#choices button').forEach(b=>b.onclick=()=>{
+      if(state.answered)return;state.answered=true;
+      const c=B.c[+b.dataset.i];state.picks[state.beat]=c.l;
+      document.querySelectorAll('#choices button').forEach(x=>{x.disabled=true;x.style.opacity=x===b?1:.35});
+      const r=document.getElementById('result');r.textContent=c.r;r.classList.add('show');
+      const n=document.getElementById('next');n.style.display='inline-flex';
+      n.textContent=state.beat<R.beats.length-1?'다음 장면 →':'헤드셋 벗기 · 실제 기록 보기 →';
+    });
+    document.getElementById('next').onclick=()=>{
+      state.answered=false;
+      if(state.beat<R.beats.length-1){state.beat++;render()} else {state.step=4;render()}
+    };
+    document.getElementById('stop').onclick=()=>{if(confirmStop()){state.step=4;render()}};
+  }
+
+  else if(s===4){
+    const R=ROLES[state.role];
+    const facts={
+      medic:{h:'낙동강 방어선의 의무 지원',p:'1950년 8~9월, 국군과 유엔군은 낙동강을 따라 최후 방어선을 지켰습니다. 위생병들은 최전선에서 부상자를 응급처치하고 후방으로 후송하는 일을 맡았습니다.'},
+      wounded:{h:'낙동강 방어선 전투',p:'1950년 8~9월, 국군과 유엔군은 낙동강을 따라 최후 방어선을 지키며 반격의 발판을 마련했습니다. 이 시기 수많은 젊은 병사들이 부상을 입고 후송되었습니다.'},
+      refugee:{h:'전선과 함께 움직인 피난 행렬',p:'전선이 남하하면서 수많은 민간인이 집을 떠나 남쪽으로 피난했습니다. 1950년 8~9월 낙동강 일대에는 피난민이 몰려들었고, 많은 가족이 이 과정에서 서로를 잃었습니다.'}
+    }[state.role];
+    S.innerHTML=`<div class="panel">
+      <div class="kicker">STEP 4 · 실제 기록 확인</div>
+      <h2>방금 겪은 일은, 누군가의 실제 하루였습니다</h2>
+      <p class="sub">체험의 감정이 역사적 사실로 이어지도록, 관련 사료와 증언을 연결합니다.</p>
+      <div class="archive">
+        <div class="doc"><span class="stamp">사료</span><div class="date">1950. 8 – 1950. 9</div><h3>${facts.h}</h3><p>${facts.p}</p>
+          <ul><li>연계 사료: 전쟁기념관 6·25전쟁실 소장 자료 (협의 예정)</li><li>연계 기관: 육군기록전시관 · 국군의무학교 자문</li></ul></div>
+        <div class="testimony"><div class="q-mark">“</div><p>이 자리에는 실제 ${R.name} 출신 참전용사의 증언 영상 또는 기록이 들어갑니다.</p><small>MVP 자리표시 · 전쟁기념관·참전용사 협의 후 실제 증언으로 교체</small></div>
+      </div>
+      <div class="your-path"><h4>당신의 선택</h4><ol>${state.picks.map(p=>`<li>${p||'—'}</li>`).join('')}</ol></div>
+      <div class="actions"><span></span><button class="btn btn-primary" id="next">소감 남기기 →</button></div>
+    </div>`;
+    document.getElementById('next').onclick=()=>{state.step=5;render()};
+  }
+
+  else if(s===5){
+    S.innerHTML=`<div class="panel">
+      <div class="kicker">STEP 5 · 소감 남기기</div>
+      <h2>참전용사께 한마디 남겨 주세요</h2>
+      <p class="sub">남겨 주신 글은 전시실 출구 스크린과 참전용사 단체 전달용으로 모읍니다.</p>
+      <textarea class="msg" id="msg" placeholder="예) 그날을 버텨 주셔서 감사합니다.">${state.msg}</textarea>
+      <div class="chips">${['지켜 주셔서 감사합니다','잊지 않겠습니다','교과서로 배울 때와 완전히 달랐어요','그 선택의 무게를 처음 느꼈습니다'].map(t=>`<button>${t}</button>`).join('')}</div>
+      <div style="margin-top:28px"></div>
+      ${likertHTML(POST_Q,state.post)}
+      <div class="actions"><span></span><button class="btn btn-primary" id="finish" ${POST_Q.every(q=>state.post[q.id])?'':'disabled'}>체험 마치기</button></div>
+    </div>`;
+    const ta=document.getElementById('msg');ta.oninput=()=>state.msg=ta.value;
+    document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{ta.value=b.textContent;state.msg=ta.value});
+    bindLikert(state.post,POST_Q,'finish');
+    document.getElementById('finish').onclick=finish;
+  }
+
+  else if(s===6){ renderDone(); }
+}
+
+function confirmStop(){
+  const n=document.getElementById('next');
+  const stopBtn=document.getElementById('stop');
+  if(stopBtn.dataset.armed){return true}
+  stopBtn.dataset.armed='1';stopBtn.textContent='한 번 더 누르면 중단';stopBtn.style.borderColor='var(--ember)';
+  return false;
+}
+
+function typeText(el,text,done){
+  let i=0;el.textContent='';
+  const t=setInterval(()=>{if(!document.body.contains(el)){clearInterval(t);return}
+    el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(t);done&&done()}},22);
+  el.parentElement.onclick=()=>{if(i<text.length){i=text.length-1}};
+}
+
+function finish(){
+  const sessions=load();
+  sessions.push({at:Date.now(),role:state.role,pre:state.pre,post:state.post,msg:(state.msg||'').trim(),dur:elapsed,picks:state.picks});
+  save(sessions);
+  state.step=6;render();
+}
+
+function renderDone(){
+  const S=document.getElementById('stage');
+  document.getElementById('stepper').innerHTML=STEPS.map(()=>'<div class="done"></div>').join('');
+  const pre=state.pre.feel||0,post=state.post.feel||0;
+  const msgs=load().filter(x=>x.msg).slice(-6).reverse();
+  S.innerHTML=`<div class="panel">
+    <div class="kicker">체험 완료 · ${ROLES[state.role].name} · ${fmt(elapsed)}</div>
+    <h2>관람객에서, 당사자로.</h2>
+    <p class="sub">체험 전후로 당신의 체감이 이렇게 달라졌습니다.</p>
+    <div class="compare">
+      <div class="cmp"><h4>"당시 상황이 실감 나게 느껴진다"</h4>
+        <div class="bar-row"><span>체험 전</span><div class="bar"><i style="width:0" data-w="${pre*20}"></i></div><b>${pre}</b></div>
+        <div class="bar-row"><span>체험 후</span><div class="bar"><i class="post" style="width:0" data-w="${post*20}"></i></div><b>${post}</b></div>
+      </div>
+      <div class="cmp"><h4>참전용사의 희생이 더 와닿았다</h4>
+        <div class="bar-row"><span>체험 후</span><div class="bar"><i class="post" style="width:0" data-w="${(state.post.respect||0)*20}"></i></div><b>${state.post.respect||0}</b></div>
+        <p style="font-size:13px;color:var(--muted);margin-top:14px">이 응답은 익명으로 모여 전시 기획팀이 체험 효과를 확인하는 데 쓰입니다.</p>
+      </div>
+    </div>
+    <h4 style="font-size:15px;color:var(--muted);font-weight:500;margin-bottom:12px">관람객들이 남긴 메시지</h4>
+    <div class="wall">${msgs.length?msgs.map(m=>`<div>${esc(m.msg)}<small>${ROLES[m.role].name} 체험 · ${new Date(m.at).toLocaleDateString('ko-KR')}</small></div>`).join(''):'<p class="empty">아직 남겨진 메시지가 없습니다.</p>'}</div>
+    <div class="actions"><button class="btn btn-ghost" id="again">다른 인물로 다시 체험</button><button class="btn btn-primary" data-go-dash>기관 대시보드에서 보기 →</button></div>
+  </div>`;
+  setTimeout(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'),80);
+  document.getElementById('again').onclick=()=>{state={...state,step:2,role:null,beat:0,picks:[],post:{},msg:'',answered:false};elapsed=0;render()};
+  document.querySelector('[data-go-dash]').onclick=()=>go('dash');
+}
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-go-home]'))go('home')});
+
+/* ---------------- dashboard ---------------- */
+function renderDash(){
+  const d=load();
+  document.getElementById('dashDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+' 기준 · 시연 데이터';
+  document.getElementById('kDone').textContent=d.length;
+  const withBoth=d.filter(x=>x.pre&&x.post&&x.pre.feel&&x.post.feel);
+  const delta=withBoth.length?withBoth.reduce((a,x)=>a+(x.post.feel-x.pre.feel),0)/withBoth.length:null;
+  document.getElementById('kDelta').textContent=delta===null?'–':(delta>=0?'+':'')+delta.toFixed(1);
+  document.getElementById('kMsg').textContent=d.filter(x=>x.msg).length;
+  const re=d.filter(x=>x.post&&x.post.again);
+  document.getElementById('kRe').textContent=re.length?Math.round(re.filter(x=>x.post.again>=4).length/re.length*100)+'%':'–';
+  const counts={medic:0,wounded:0,refugee:0};d.forEach(x=>counts[x.role]=(counts[x.role]||0)+1);
+  const max=Math.max(1,...Object.values(counts));
+  document.getElementById('roleBars').innerHTML=Object.entries(ROLES).map(([k,r])=>`<div class="hbar"><span>${r.name}</span><div class="track"><div class="fill ${counts[k]===max&&counts[k]>0?'hi':''}" style="width:${counts[k]/max*100}%"></div></div><b>${counts[k]}</b></div>`).join('');
+  const msgs=d.filter(x=>x.msg).slice(-9).reverse();
+  document.getElementById('dashWall').innerHTML=msgs.length?msgs.map(m=>`<div>${esc(m.msg)}<small>${ROLES[m.role].name} · ${new Date(m.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<p class="empty">체험을 완료하면 여기에 메시지가 쌓입니다. 상단 \'체험하기\'에서 시연해 보세요.</p>';
+}
+document.getElementById('resetData').onclick=()=>{save([]);renderDash()};
+</script>
+</body>
+</html>
