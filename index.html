@@ -210,7 +210,7 @@ h2 .soft{color:var(--muted);font-weight:500}
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
 .strip div{position:relative;padding:26px 12px;text-align:center;font-size:clamp(15px,1.5vw,18px);font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;transition:color .5s,background .5s,border-color .5s}
 .strip div.on{color:var(--ink);border-color:var(--line-2)}
-.strip div:last-child.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.strip div.key.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* stats */
 .stat b{display:block;font-family:var(--en);font-stretch:125%;font-size:clamp(56px,6.5vw,96px);font-weight:300;line-height:1;letter-spacing:-.04em;color:var(--ink);margin-bottom:26px}
@@ -573,7 +573,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
         <div class="card reveal"><span class="no">03</span><h3>전시관의 새로운 가치 창출</h3><p>기존 전시를 대체하지 않고 보완해 관람객의 참여를 늘립니다.</p></div>
       </div>
       <div class="strip reveal" id="strip" aria-label="기대 효과의 흐름: 체험, 인식·경각심, 존중·관심, 대우·복지">
-        <div>체험</div><div>인식·경각심</div><div>존중·관심</div><div>대우·복지</div>
+        <div>체험</div><div>인식·경각심</div><div class="key">존중·관심</div><div>대우·복지</div>
       </div>
       <p class="note reveal">복지를 직접 만드는 것이 아니라, 복지를 지지하는 사회적 인식의 토대를 만듭니다. 위 효과는 검증 중인 기대입니다.</p>
 
@@ -887,7 +887,7 @@ $$('.gallery figure').forEach((f,i)=>f.style.setProperty('--d',i*.12+'s'));
 const canAnimate=('IntersectionObserver' in window)&&!reduce;
 $$('.stat b').forEach(b=>{if(canAnimate)b.firstChild.textContent='0'});
 function countUp(b){const t=+b.dataset.n,t0=performance.now(),d=1600;(function s(now){const p=Math.min(1,(now-t0)/d);b.firstChild.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)})(t0)}
-function lightStrip(s){const c=[...s.children];c.forEach((el,i)=>setTimeout(()=>{c.forEach(x=>x.classList.remove('on'));el.classList.add('on')},350+i*480))}
+function lightStrip(s){const c=[...s.children],k=c.findIndex(x=>x.classList.contains('key'));c.forEach((el,i)=>setTimeout(()=>{c.forEach(x=>x.classList.remove('on'));el.classList.add('on')},350+i*480));setTimeout(()=>{c.forEach(x=>x.classList.remove('on'));c[k].classList.add('on')},350+c.length*480+200)}
 
 const targets=$$('.reveal, .h-anim, .gallery');
 if(canAnimate){
