@@ -355,7 +355,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
         <button data-sec="team">Team</button>
         <a href="about.html">About</a>
       </nav>
-      <button class="pill fill sm" data-sec="contact">도입 문의</button>
+      <button class="pill fill sm" data-inquiry>도입 문의</button>
     </div>
   </div>
 </header>
@@ -400,7 +400,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
       </div>
       <h1 class="tagline" id="tagline" aria-label="REAL RISE — 관람자에서 당사자로">관람자에서 <span class="navy">당사자로</span></h1>
       <div class="hero-btns">
-        <button class="pill fill" data-sec="contact">도입 문의하기 <span class="arr">→</span></button>
+        <button class="pill fill" data-inquiry>도입 문의하기 <span class="arr">→</span></button>
         <button class="pill line" data-sec="manifesto">더 알아보기</button>
       </div>
     </div>
@@ -746,7 +746,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
       <h2>지금, REAL RISE와 함께하세요</h2>
       <p class="lead" style="margin:26px auto 0;color:var(--ink-2)">전쟁의 역사를 직접 느끼는 특별한 경험이<br>여러분의 전시관을 기다립니다.</p>
       <div class="btns">
-        <button class="pill fill" id="contactBtn">도입 문의하기 <span class="arr">→</span></button>
+        <button class="pill fill" id="contactBtn" data-inquiry>도입 문의하기 <span class="arr">→</span></button>
         <button class="pill line" data-sec="top">처음으로</button>
       </div>
       <p class="contact" id="contactInfo">문의 · 대외 협력 담당 박인서</p>
@@ -763,6 +763,73 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   </div>
 </footer>
 
+<!-- INQUIRY (도입 문의 창) -->
+<style>
+  .inq{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:4vh 20px;background:rgba(10,22,51,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+  .inq.open{opacity:1;visibility:visible}
+  .inq-box{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:26px;padding:36px 40px 28px;box-shadow:0 30px 80px rgba(10,22,51,.35);transform:translateY(24px) scale(.98);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+  .inq.open .inq-box{transform:none}
+  .inq-x{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:20px;line-height:1;cursor:pointer;transition:background .25s}
+  .inq-x:hover{background:var(--bg-2)}
+  .inq-label{display:flex;align-items:center;gap:10px;font-family:var(--en);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .inq-label::before{content:"";width:22px;height:1px;background:var(--gold)}
+  .inq h3{margin:14px 0 0;font-size:clamp(24px,3vw,30px);line-height:1.3;color:#0A1633;letter-spacing:-.02em}
+  .inq-lead{margin:10px 0 0;color:var(--ink-2);font-size:16px}
+  .inq-sec{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+  .inq-sec h4{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--teal)}
+  .inq-sec p{margin:0;color:var(--ink-2);line-height:1.75;font-size:15px}
+  .inq-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .inq-list li{position:relative;padding-left:16px;color:var(--ink-2);font-size:15px}
+  .inq-list li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+  .inq-contact{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0;padding:20px 22px;border-radius:16px;background:var(--bg-2);font-size:15px}
+  .inq-contact dt{color:var(--muted)}
+  .inq-contact dd{margin:0;color:#0A1633;font-weight:600}
+  .inq-contact a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(30,58,138,.3)}
+  .inq-contact a:hover{color:var(--teal)}
+  .inq-foot{margin:14px 0 0;color:var(--muted);font-size:14px}
+  @media (max-width:600px){.inq-box{padding:40px 24px 30px;border-radius:22px}}
+</style>
+<div class="inq" id="inq" role="dialog" aria-modal="true" aria-labelledby="inqTitle" aria-hidden="true">
+  <div class="inq-box">
+    <button class="inq-x" type="button" aria-label="닫기">×</button>
+    <div class="inq-label">Contact · 문의하기</div>
+    <h3 id="inqTitle">문의하기</h3>
+    <p class="inq-lead">전쟁 속 사람들의 이야기를 직접 체험해 보세요.</p>
+    <div class="inq-sec">
+      <h4>프로그램 안내</h4>
+      <p>1950년 겨울, 전쟁 속 다양한 역할을 경험하며 당시 사람들이 겪었던 어려움과 삶의 이야기를 알아보는 체험 프로그램입니다.</p>
+    </div>
+    <div class="inq-sec">
+      <h4>문의 안내</h4>
+      <ul class="inq-list">
+        <li>운영 일정 및 체험 가능 시간</li>
+        <li>단체 및 개인 참여 문의</li>
+        <li>프로그램 관련 기타 문의</li>
+      </ul>
+    </div>
+    <div class="inq-sec">
+      <h4>문의처</h4>
+      <dl class="inq-contact">
+        <dt>담당자</dt><dd>체험 프로그램 운영팀</dd>
+        <dt>이메일</dt><dd><a href="mailto:example@email.com">example@email.com</a></dd>
+        <dt>연락처</dt><dd><a href="tel:000-0000-0000">000-0000-0000</a></dd>
+      </dl>
+      <p class="inq-foot">운영 시간 및 문의 사항을 확인해 주세요.</p>
+    </div>
+  </div>
+</div>
+<script>
+  (function(){
+    var m=document.getElementById('inq'), last=null;
+    function open(){ last=document.activeElement; m.classList.add('open'); m.setAttribute('aria-hidden','false'); document.documentElement.style.overflow='hidden'; setTimeout(function(){ m.querySelector('.inq-x').focus(); },50); }
+    function close(){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); document.documentElement.style.overflow=''; if(last) last.focus(); }
+    document.querySelectorAll('[data-inquiry]').forEach(function(b){ b.addEventListener('click',open); });
+    m.querySelector('.inq-x').addEventListener('click',close);
+    m.addEventListener('click',function(e){ if(e.target===m) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && m.classList.contains('open')) close(); });
+  })();
+</script>
+
 <script>
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -774,7 +841,7 @@ function goSec(sec){
   window.scrollTo({top,behavior:reduce?'auto':'smooth'});
 }
 $$('[data-sec]').forEach(b=>b.addEventListener('click',()=>goSec(b.dataset.sec)));
-$('#contactBtn').addEventListener('click',()=>{$('#contactInfo').animate([{color:'#1E3A8A'},{color:'#7A7F8A'}],{duration:1400})});
+
 
 const NAV=['problem','solution','how','effect','verify','adopt','team'];
 const ORDER=['problem','solution','how','effect','verify','adopt','team','contact'];
