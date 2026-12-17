@@ -158,6 +158,16 @@ h2 .soft{color:var(--muted);font-weight:500}
 .card p{font-size:16px;color:var(--muted);line-height:1.85}
 .card.row{padding:24px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .grid:has(> .card.row){row-gap:0;border-bottom:1px solid var(--line-2)}
+/* 섹션마다 섞어 쓰는 카드 스타일: boxed = 테두리 네모, soft = 옅은 배경 타일, 기본 = 위쪽 선 */
+.grid.boxed,.grid.soft{gap:16px}
+.grid.boxed .card{border:1px solid var(--line);border-radius:22px;padding:36px 34px;background:linear-gradient(180deg,rgba(17,19,24,.035),rgba(17,19,24,.01));overflow:hidden;transition:border-color .4s,transform .4s}
+.grid.boxed .card::before{inset:0;width:auto;height:auto;background:radial-gradient(500px circle at var(--mx,50%) var(--my,0%),rgba(17,19,24,.07),transparent 45%);opacity:0;transition:opacity .4s}
+.grid.boxed .card:hover{border-color:var(--line-2);transform:translateY(-4px)}
+.grid.boxed .card:hover::before{width:auto;opacity:1}
+.roles.boxed .card{min-height:300px}
+.grid.soft .card{border-top:0;border-radius:18px;padding:32px 30px;background:var(--bg-2);transition:background .4s}
+.grid.soft .card::before{display:none}
+.grid.soft .card:hover{background:#ECEEF2}
 .card.row p{color:var(--ink-2);font-size:17px}
 .card.row .plus{font-family:var(--en);color:var(--muted);font-size:20px;line-height:1}
 
@@ -322,6 +332,8 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:15px;color:var(--muted)}
   td:last-child{font-size:18px}
   .card{padding:24px 0 4px}
+  .grid.boxed .card,.grid.soft .card{padding:28px 24px}
+  .roles.boxed .card{min-height:0}
   .closing{padding:130px 0 90px}
 }
 </style>
@@ -478,7 +490,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
         <h2>역사는, 왜 안 느껴질까요?</h2>
         <p class="lead">전시관 속 전쟁은 사진과 설명에 그치고, 관람객들은 그 참혹함과 무게를 온전히 느끼기 어렵습니다.</p>
       </div>
-      <div class="grid g3">
+      <div class="grid g3 boxed">
         <div class="card reveal"><span class="no">01</span><h3>사진과 글 중심</h3><p>계룡대 육군 전쟁기록관을 직접 관람한 팀원들도 글자와 흑백사진 앞에서 몇 초 만에 지나쳤습니다.</p></div>
         <div class="card reveal"><span class="no">02</span><h3>체험은 그때뿐</h3><p>체험형 전시가 있어도 즐거움에서 끝나고, 배운 내용이 기억으로 이어지지 않습니다.</p></div>
         <div class="card reveal"><span class="no">03</span><h3>바깥에서 보는 사람</h3><p>설문 응답자 51명 중 최근 1년 이내 전시관 관람 경험자 33명의 39%(13명)가 전시 속 상황이나 인물에 공감하기 어려웠다고 답했습니다.</p></div>
@@ -530,7 +542,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   <section class="sec" id="roles" style="padding-bottom:0">
     <div class="wrap">
       <div class="sub-head" style="margin-top:0">이러한 역할을 체험합니다</div>
-      <div class="grid g3 tight roles">
+      <div class="grid g3 tight roles boxed">
         <div class="card reveal"><div><span class="role-en">Role 01 · Refugee</span><h3>피난민</h3></div><p>1950년 겨울 피난길. 짐을 하나만 더 들 수 있을 때의 선택.</p></div>
         <div class="card reveal"><div><span class="role-en">Role 02 · Medic</span><h3>의무병</h3></div><p>전장의 부상자를 응급처치하고 야전 의무대로 후송하는 길. 응급처치와 후송 체계를 보건의료 고증으로 반영합니다.</p></div>
         <div class="card reveal"><div><span class="role-en">Role 03 · Soldier</span><h3>참전군</h3></div><p>새벽의 방어선. 등 뒤로 지나가는 피난민을 지켜야 한다는 무게.</p></div>
@@ -557,7 +569,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
 
       <div class="sub-head" id="scale" style="margin-top:110px">확장 가능성 — 전시 체험에서, 군인 훈련 프로그램까지</div>
       <p class="lead" style="margin-top:0">같은 기술과 콘텐츠 자산을 그대로 활용해 군 교육·훈련용으로 확장할 수 있습니다.</p>
-      <div class="grid g3" style="margin-top:32px">
+      <div class="grid g3 soft" style="margin-top:32px">
         <div class="card reveal"><span class="no">STAGE 01</span><h3>전시 체험</h3><p>관람객이 당사자가 되어 전쟁을 겪고, 인식과 경각심이 달라집니다.</p></div>
         <div class="card reveal"><span class="no">STAGE 02</span><h3>장병 정신·안보교육</h3><p>장병이 실제 상황의 당사자가 되어 군인의 역할과 자긍심을 이해합니다. 군부대 교육과정에 편성합니다.</p></div>
         <div class="card reveal"><span class="no">STAGE 03</span><h3>병과 직무 훈련</h3><p>의무병 응급처치·후송 등 역할별 시나리오를 훈련 모듈로 발전시킵니다.</p></div>
@@ -580,7 +592,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
         <h2>실제로 해봤습니다</h2>
         <p class="lead">설문: 응답 51명 중 최근 1년 이내 전시관 관람 경험자 33명 기준입니다. 응답자는 대부분 20대 초반(20~22세 34명)이며 이용 의향은 말로 답한 의향입니다.</p>
       </div>
-      <div class="grid g3">
+      <div class="grid g3 boxed">
         <div class="card stat reveal"><b data-n="94">94<small>%</small></b><div class="people" data-n="31" data-of="33" role="img" aria-label="33명 중 31명"></div><p>XR 역할 체험 전시 이용 의향 (4~5점, 33명 중 31명)</p></div>
         <div class="card stat reveal"><b data-n="82">82<small>%</small></b><div class="people" data-n="27" data-of="33" role="img" aria-label="33명 중 27명"></div><p>전시 방식에 변화가 필요하다고 응답 (4~5점, 33명 중 27명)</p></div>
         <div class="card stat reveal"><b data-n="58">58<small>%</small></b><div class="people" data-n="19" data-of="33" role="img" aria-label="33명 중 19명"></div><p>아쉬운 점으로 흥미·몰입 부족을 선택 (복수 응답, 33명 중 19명)</p></div>
@@ -676,7 +688,7 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
       </div>
 
       <div class="sub-head" id="safety" style="margin-top:110px">신뢰와 안전 — 안전하고 안정적인 체험을 위한 기술과 관리 체계</div>
-      <div class="grid g3 tight">
+      <div class="grid g3 tight soft">
         <div class="card reveal"><span class="no">SAFETY 01</span><h3>고품질 영상과 안전 시스템</h3><p>체험 5~10분, 충돌 방지 동선, 언제든 중단 가능</p></div>
         <div class="card reveal"><span class="no">SAFETY 02</span><h3>철저한 안전 관리</h3><p>고등학생 이상 이용, 안전 요원 배치, 체험 전 안내</p></div>
         <div class="card reveal"><span class="no">SAFETY 03</span><h3>전문 기술 지원</h3><p>설치와 운영, 콘텐츠 업데이트를 함께 지원</p></div>
