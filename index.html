@@ -426,7 +426,11 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   <style>
     #film{padding-bottom:0}
     .film-frame{position:relative;display:block;width:100%;max-width:min(100%,calc((100vh - 260px) * 16 / 9));margin:0 auto;border-radius:22px;overflow:hidden;background:#000;cursor:zoom-in;padding:0;border:0}
-    .film-frame video{display:block;width:100%;height:auto}
+    .film-frame{aspect-ratio:16/9;background:#000 url("https://i.ytimg.com/vi/40h5jaeOQbs/hqdefault.jpg") center/cover no-repeat}
+    .film-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+    .film-frame:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+    .film-big{position:relative;width:min(100%,calc((92vh) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000 url("https://i.ytimg.com/vi/40h5jaeOQbs/hqdefault.jpg") center/cover no-repeat}
+    .film-big iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     .film-hint{position:absolute;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(10,12,16,.6);color:#fff;font-size:12px;letter-spacing:.06em;backdrop-filter:blur(6px);transition:background .3s}
     .film-frame:hover .film-hint{background:rgba(10,12,16,.85)}
     .film-hint svg{width:14px;height:14px}
@@ -443,26 +447,26 @@ footer nav button:hover,footer nav a:hover{color:var(--ink)}
   <section class="sec" id="film">
     <div class="wrap">
       <div class="film-head reveal">시연 영상</div>
-      <button type="button" class="film-frame reveal" id="filmOpen" aria-label="REAL RISE 영상 크게 보기">
-        <video src="assets/realrise-video-h264.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <div class="film-frame reveal" id="filmOpen" role="button" tabindex="0" aria-label="시연 영상 크게 보기">
+        <iframe src="https://www.youtube-nocookie.com/embed/40h5jaeOQbs?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=40h5jaeOQbs&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="REAL RISE 시연 영상" allow="autoplay; encrypted-media; picture-in-picture" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
         <span class="film-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>클릭해서 크게 보기</span>
-      </button>
+      </div>
       <p class="film-cap reveal">AI를 기반으로 제작한, 이해를 돕기 위한 예시 영상입니다.</p>
     </div>
   </section>
   <div class="film-modal" id="filmModal" role="dialog" aria-modal="true" aria-label="REAL RISE 영상">
     <button type="button" class="film-close" id="filmClose" aria-label="닫기">×</button>
-    <video id="filmBig" src="assets/realrise-video-h264.mp4" controls playsinline preload="none"></video>
+    <div class="film-big" id="filmBig"></div>
   </div>
   <script>
   (function(){
     var open=document.getElementById('filmOpen'), modal=document.getElementById('filmModal'),
-        big=document.getElementById('filmBig'), small=open.querySelector('video');
+        big=document.getElementById('filmBig');
     function show(){ modal.classList.add('open'); document.body.style.overflow='hidden';
-      try{ big.currentTime=small.currentTime; }catch(e){} small.pause(); big.muted=false; big.play().catch(function(){}); }
-    function hide(){ big.pause(); modal.classList.remove('open'); document.body.style.overflow='';
-      small.play().catch(function(){}); }
+      big.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/40h5jaeOQbs?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="REAL RISE 시연 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; }
+    function hide(){ big.innerHTML=''; modal.classList.remove('open'); document.body.style.overflow=''; }
     open.addEventListener('click', show);
+    open.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(); } });
     document.getElementById('filmClose').addEventListener('click', hide);
     modal.addEventListener('click', function(e){ if(e.target===modal) hide(); });
     document.addEventListener('keydown', function(e){ if(e.key==='Escape' && modal.classList.contains('open')) hide(); });
